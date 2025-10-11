@@ -60,9 +60,6 @@ export async function getDashboardMetrics(): Promise<{ data: { alerts: number; i
     return fetchFromGateway('/dashboard/metrics');
 }
 
-export async function getAlerts(): Promise<{ data: Alert[] | null; error: string | null }> {
-    return fetchFromGateway('/alerts');
-}
 
 export async function getIncidents(): Promise<{ data: Incident[] | null; error: string | null }> {
     return fetchFromGateway('/incidents');
