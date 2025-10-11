@@ -32,23 +32,6 @@ async function fetchFromGateway<T>(endpoint: string, options: RequestInit = {}):
     return { data: null, error: `Failed to fetch from ${endpoint}. Please check the server logs.` };
   }
 }
-
-export async function getDashboardMetrics(): Promise<{ data: { alerts: number; incidents: number; systems: number; } | null; error: string | null }> {
-    return fetchFromGateway('/dashboard/metrics');
-}
-
-export async function getAlerts(): Promise<{ data: Alert[] | null; error: string | null }> {
-    return fetchFromGateway('/alerts');
-}
-
-export async function getIncidents(): Promise<{ data: Incident[] | null; error: string | null }> {
-    return fetchFromGateway('/incidents');
-}
-
-export async function getShieldUsage(): Promise<{ data: { requests: number; blocked: number; } | null; error: string | null }> {
-    return fetchFromGateway('/shield/usage');
-}
-
 export async function getAlerts() {
   try {
     const base = process.env.NEXT_PUBLIC_API_ALERTS;
@@ -72,6 +55,24 @@ export async function getAlerts() {
     return { data: null, error: String(err) };
   }
 }
+
+export async function getDashboardMetrics(): Promise<{ data: { alerts: number; incidents: number; systems: number; } | null; error: string | null }> {
+    return fetchFromGateway('/dashboard/metrics');
+}
+
+export async function getAlerts(): Promise<{ data: Alert[] | null; error: string | null }> {
+    return fetchFromGateway('/alerts');
+}
+
+export async function getIncidents(): Promise<{ data: Incident[] | null; error: string | null }> {
+    return fetchFromGateway('/incidents');
+}
+
+export async function getShieldUsage(): Promise<{ data: { requests: number; blocked: number; } | null; error: string | null }> {
+    return fetchFromGateway('/shield/usage');
+}
+
+
 
 export async function getMedXTraffic(): Promise<{ data: { packets: number; malicious: number; } | null; error: string | null }> {
     return fetchFromGateway('/medx/traffic');
