@@ -34,7 +34,7 @@ async function fetchFromGateway<T>(endpoint: string, options: RequestInit = {}):
 }
 export async function getAlerts() {
   try {
-    const base = process.env.NEXT_PUBLIC_API_URL;
+    const base = process.env.NEXT_PUBLIC_API_URL_ALERTS;
     if (!base) {
       return { data: null, error: "NEXT_PUBLIC_API_ALERTS not configured" };
     }
