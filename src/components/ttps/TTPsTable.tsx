@@ -10,9 +10,9 @@ import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { ArrowUpDown, Search, X, ShieldCheck } from 'lucide-react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogClose } from '@/components/ui/dialog';
-import type { TTP } from '@/types';
-import { cn } from '@/lib/utils';
 import { Skeleton } from '@/components/ui/skeleton';
+import { cn } from '@/lib/utils';
+import type { TTP } from '@/types';
 
 const tacticColors: Record<string, string> = {
   'Initial Access': 'bg-green-500/20 text-green-500 border-green-500/30',
@@ -30,30 +30,25 @@ const tacticColors: Record<string, string> = {
   'Brute Force': 'bg-red-700/20 text-red-700 border-red-700/30'
 };
 
-
 export function TTPsTable() {
-  // NEW: State for holding data, loading status, search, and sorting
   const [ttpsData, setTtpsData] = useState<TTP[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState('');
   const [sortConfig, setSortConfig] = useState<{ key: keyof TTP; direction: 'ascending' | 'descending' } | null>({ key: 'count', direction: 'descending' });
   const [selectedTtp, setSelectedTtp] = useState<TTP | null>(null);
 
-  // NEW: useEffect to fetch data from the backend
+  // ✅ Fetch data from Render backend
   useEffect(() => {
     const fetchData = async () => {
       setIsLoading(true);
       try {
-        const apiUrl = process.env.NEXT_PUBLIC_API_URL;
-        if (apiUrl) {
-          const response = await fetch(`${apiUrl}/api/ttp-detected`);
-          const data = await response.json();
-          setTtpsData(data);
-        } else {
-          console.error('ERROR: NEXT_PUBLIC_API_URL is not defined.');
-        }
+        const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'https://med-backend-niran-1.onrender.com';
+        const response = await fetch(`${apiUrl}/api/ttps`);
+        if (!response.ok) throw new Error(`HTTP error! Status: ${response.status}`);
+        const data = await response.json();
+        setTtpsData(data);
       } catch (error) {
-        console.error("Failed to fetch TTP data:", error);
+        console.error('❌ Failed to fetch TTP data:', error);
       } finally {
         setIsLoading(false);
       }
@@ -64,18 +59,17 @@ export function TTPsTable() {
     return () => clearInterval(interval);
   }, []);
 
-
   const filteredAndSortedTTPs = useMemo(() => {
-    let filtered = ttpsData.filter(ttp => {
-      const searchMatch = ttp.id.toLowerCase().includes(searchTerm.toLowerCase()) ||
-            (ttp.name && ttp.name.toLowerCase().includes(searchTerm.toLowerCase())) ||
-            ttp.tactic.toLowerCase().includes(searchTerm.toLowerCase());
-      return searchMatch;
-    });
+    let filtered = ttpsData.filter(ttp =>
+      ttp.id?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      ttp.name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      ttp.tactic?.toLowerCase().includes(searchTerm.toLowerCase())
+    );
 
-    if (sortConfig !== null) {
+    if (sortConfig) {
       filtered.sort((a, b) => {
-        const aVal = a[sortConfig.key]; const bVal = b[sortConfig.key];
+        const aVal = a[sortConfig.key];
+        const bVal = b[sortConfig.key];
         if (aVal < bVal) return sortConfig.direction === 'ascending' ? -1 : 1;
         if (aVal > bVal) return sortConfig.direction === 'ascending' ? 1 : -1;
         return 0;
@@ -86,15 +80,13 @@ export function TTPsTable() {
 
   const requestSort = (key: keyof TTP) => {
     let direction: 'ascending' | 'descending' = 'ascending';
-    if (sortConfig && sortConfig.key === key && sortConfig.direction === 'ascending') {
+    if (sortConfig?.key === key && sortConfig.direction === 'ascending') {
       direction = 'descending';
     }
     setSortConfig({ key, direction });
   };
-  
-  const handleRowClick = (ttp: TTP) => {
-    setSelectedTtp(ttp);
-  };
+
+  const handleRowClick = (ttp: TTP) => setSelectedTtp(ttp);
 
   return (
     <>
@@ -135,7 +127,6 @@ export function TTPsTable() {
             </TableHeader>
             <TableBody>
               {isLoading ? (
-                // NEW: Loading state with skeletons
                 Array.from({ length: 5 }).map((_, index) => (
                   <TableRow key={index}>
                     <TableCell className="hidden md:table-cell"><Skeleton className="h-5 w-20 mx-auto" /></TableCell>
@@ -168,7 +159,7 @@ export function TTPsTable() {
           </Table>
         </CardContent>
       </Card>
-      
+
       <Dialog open={!!selectedTtp} onOpenChange={() => setSelectedTtp(null)}>
         <DialogContent className="sm:max-w-2xl bg-card text-card-foreground rounded-2xl shadow-2xl">
           {selectedTtp && (
@@ -177,40 +168,41 @@ export function TTPsTable() {
                 <DialogTitle className="text-2xl font-headline">{selectedTtp.id}: {selectedTtp.name}</DialogTitle>
               </DialogHeader>
               <div className="py-4 space-y-6 max-h-[70vh] overflow-y-auto px-1">
-                  <div className="space-y-2">
-                      <h3 className="font-semibold text-lg">Tactic</h3>
-                      <Badge className={cn("border", tacticColors[selectedTtp.tactic] || 'bg-gray-500/20 text-gray-500 border-gray-500/30')}>{selectedTtp.tactic}</Badge>
+                <div className="space-y-2">
+                  <h3 className="font-semibold text-lg">Tactic</h3>
+                  <Badge className={cn("border", tacticColors[selectedTtp.tactic] || 'bg-gray-500/20 text-gray-500 border-gray-500/30')}>
+                    {selectedTtp.tactic}
+                  </Badge>
+                </div>
+                <div className="space-y-2">
+                  <h3 className="font-semibold text-lg">Description</h3>
+                  <p className="text-muted-foreground">{selectedTtp.description}</p>
+                </div>
+                <div className="space-y-2">
+                  <h3 className="font-semibold text-lg">Detection Signature</h3>
+                  <p className="text-muted-foreground font-mono bg-muted/50 p-2 rounded-md">{selectedTtp.source}</p>
+                </div>
+                <div className="space-y-2">
+                  <h3 className="font-semibold text-lg">Example Payload</h3>
+                  <p className="text-muted-foreground font-mono bg-muted/50 p-2 rounded-md">{selectedTtp.endpoint}</p>
+                </div>
+                <div className="space-y-2">
+                  <h3 className="font-semibold text-lg">Last Seen</h3>
+                  <p className="text-muted-foreground">{new Date(selectedTtp.lastSeen).toLocaleString()}</p>
+                </div>
+                <div className="space-y-2 pt-4">
+                  <h3 className="font-semibold text-lg flex items-center gap-2"><ShieldCheck className="text-primary" /> How to Respond</h3>
+                  <div className="p-4 bg-background/50 rounded-lg border text-sm text-muted-foreground">
+                    <p><strong>1. Isolate:</strong> Immediately isolate the affected endpoint.</p>
+                    <p><strong>2. Investigate:</strong> Review logs and determine the attack scope.</p>
+                    <p><strong>3. Remediate:</strong> Remove malicious scripts or processes.</p>
+                    <p><strong>4. Harden:</strong> Apply patches and reinforce configurations.</p>
                   </div>
-                  <div className="space-y-2">
-                      <h3 className="font-semibold text-lg">Description</h3>
-                      <p className="text-muted-foreground">{selectedTtp.description}</p>
-                  </div>
-                   <div className="space-y-2">
-                      <h3 className="font-semibold text-lg">Detection Signature</h3>
-                      <p className="text-muted-foreground font-mono bg-muted/50 p-2 rounded-md">{selectedTtp.source}</p>
-                  </div>
-                  <div className="space-y-2">
-                      <h3 className="font-semibold text-lg">Example Payload</h3>
-                      <p className="text-muted-foreground font-mono bg-muted/50 p-2 rounded-md">{selectedTtp.endpoint}</p>
-                  </div>
-                  <div className="space-y-2">
-                      <h3 className="font-semibold text-lg">Last Seen</h3>
-                      <p className="text-muted-foreground">{new Date(selectedTtp.lastSeen).toLocaleString()}</p>
-                  </div>
-                  <div className="space-y-2 pt-4">
-                      <h3 className="font-semibold text-lg flex items-center gap-2"><ShieldCheck className="text-primary"/> How to Respond</h3>
-                      <div className="p-4 bg-background/50 rounded-lg border text-sm text-muted-foreground">
-                          <p><strong>1. Isolate:</strong> Immediately isolate the affected endpoint from the network to prevent lateral movement.</p>
-                          <p><strong>2. Investigate:</strong> Analyze logs from the source and endpoint to determine the scope of the attack.</p>
-                          <p><strong>3. Remediate:</strong> Remove the malicious process, script, or configuration responsible for the TTP.</p>
-                          <p><strong>4. Harden:</strong> Apply relevant security patches and configuration changes to prevent recurrence.</p>
-                      </div>
-                  </div>
+                </div>
               </div>
               <DialogClose asChild>
                 <Button type="button" variant="ghost" className="absolute right-4 top-4 rounded-full h-8 w-8 p-0">
                   <X className="h-4 w-4" />
-                  <span className="sr-only">Close</span>
                 </Button>
               </DialogClose>
             </>
@@ -220,4 +212,3 @@ export function TTPsTable() {
     </>
   );
 }
-
