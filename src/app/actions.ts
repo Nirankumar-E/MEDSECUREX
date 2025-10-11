@@ -49,6 +49,30 @@ export async function getShieldUsage(): Promise<{ data: { requests: number; bloc
     return fetchFromGateway('/shield/usage');
 }
 
+export async function getAlerts() {
+  try {
+    const base = process.env.NEXT_PUBLIC_API_ALERTS;
+    if (!base) {
+      return { data: null, error: "NEXT_PUBLIC_API_ALERTS not configured" };
+    }
+    const res = await fetch(`${base.replace(/\/$/, "")}/api/alerts`, {
+      method: "GET",
+      headers: {
+        "Accept": "application/json",
+      },
+    });
+
+    if (!res.ok) {
+      const text = await res.text();
+      return { data: null, error: `HTTP ${res.status}: ${text}` };
+    }
+    const data = await res.json();
+    return { data, error: null };
+  } catch (err) {
+    return { data: null, error: String(err) };
+  }
+}
+
 export async function getMedXTraffic(): Promise<{ data: { packets: number; malicious: number; } | null; error: string | null }> {
     return fetchFromGateway('/medx/traffic');
 }
