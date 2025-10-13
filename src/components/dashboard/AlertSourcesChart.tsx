@@ -6,7 +6,7 @@ import { ChartContainer, ChartTooltip, ChartTooltipContent, ChartLegend, ChartLe
 import { PieChart, Pie, Cell } from 'recharts';
 
 // Environment variable: NEXT_PUBLIC_BACKEND_URL="https://med-backend-niran-1.onrender.com"
-const backendURL = process.env.NEXT_PUBLIC_BACKEND_URL;
+const backendURL = process.env.NEXT_PUBLIC_API_URL;
 
 export function AlertSourcesChart({ className }: { className?: string }) {
   const [chartData, setChartData] = React.useState<
