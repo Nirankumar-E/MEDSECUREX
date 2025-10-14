@@ -28,7 +28,7 @@ export default function AlertsTable() {
         if (!apiUrl) throw new Error('NEXT_PUBLIC_API_URL is not set');
 
         // Use the environment variable here
-        const res = await fetch(`${apiUrl}/api/ttps`);
+        const res = await fetch(`${apiUrl}/admin/incidents?key=supersecretadminkey`);
         if (!res.ok) throw new Error(`Failed to fetch incidents: ${res.statusText}`);
 
         const data = await res.json();
