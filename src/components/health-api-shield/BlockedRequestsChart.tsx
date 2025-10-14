@@ -40,7 +40,7 @@ export function BlockedRequestsChart() {
     return () => clearInterval(interval);
   }, []);
 
-  const totalBlocked = Array.isArray(chartData) ? chartData.reduce((sum, item) => sum + item.blocked, 0) : 0;
+  const totalBlocked = chartData.reduce((sum, item) => sum + item.blocked, 0);
 
   return (
     <Card className="rounded-2xl shadow-lg">
