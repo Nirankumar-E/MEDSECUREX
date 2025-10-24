@@ -1,4 +1,4 @@
-import { AlertsTable } from '@/components/alerts/AlertsTable';
+import AlertsTable from '@/components/alerts/AlertsTable'; --------///#import { AlertsTable } from '@/components/alerts/AlertsTable';
 
 export default function AlertsPage() {
   return (
